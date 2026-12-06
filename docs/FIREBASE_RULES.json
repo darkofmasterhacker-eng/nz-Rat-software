@@ -1,0 +1,64 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        "devices": {
+          "$deviceId": {
+            "commands": {
+              ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+            },
+            "screen": {
+              ".write": true
+            },
+            "camera": {
+              ".write": true
+            },
+            "sms": { ".write": true },
+            "calls": { ".write": true },
+            "location": { ".write": true },
+            "keylog": { ".write": true },
+            "apps": { ".write": true },
+            "files": { ".write": true },
+            "lastSeen": { ".write": true },
+            "battery": { ".write": true },
+            "model": { ".write": true },
+            "androidVersion": { ".write": true },
+            "ip": { ".write": true },
+            "sdk": { ".write": true },
+            "label": { ".write": true },
+            "deviceId": { ".write": true }
+          }
+        }
+      }
+    },
+
+    "pendingRequests": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin'",
+      ".write": "auth != null"
+    },
+
+    "visitors": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin'",
+      ".write": true
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+      }
+    },
+
+    "apkBuilds": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    }
+  }
+}

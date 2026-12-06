@@ -149,6 +149,10 @@ function showSec(name, el) {
   if (titleEl) titleEl.textContent = titles[name] || name;
 }
 
+window.showSec = showSec;
+window.logout = logout;
+window.adminLogin = adminLogin;
+
 function loadAll() {
   loadOverview();
   loadPending();

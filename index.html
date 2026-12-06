@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NZ RAT | Login</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+  <div class="auth-container">
+    <div class="logo-area">
+      <div class="skull">☠️</div>
+      <h1>NZ RAT</h1>
+      <p class="subtitle">Nawab Zada Hacker 🦅</p>
+      <div class="vip-badge">VIP DARK RED</div>
+    </div>
+
+    <div class="auth-box" id="loginBox">
+      <h2>Login</h2>
+      <input type="email" id="loginEmail" placeholder="Gmail / Email" autocomplete="off"/>
+      <input type="password" id="loginPass" placeholder="Password"/>
+      <button class="btn-primary" onclick="doLogin()">ENTER</button>
+      <p class="switch">No account? <a href="#" onclick="showRegister()">Create Account</a></p>
+      <p class="status" id="loginStatus"></p>
+    </div>
+
+    <div class="auth-box hidden" id="registerBox">
+      <h2>Create Account</h2>
+      <input type="text" id="regName" placeholder="Username"/>
+      <input type="email" id="regEmail" placeholder="Gmail / Email"/>
+      <input type="password" id="regPass" placeholder="Password (min 6)"/>
+      <button class="btn-primary" onclick="doRegister()">SUBMIT REQUEST</button>
+      <p class="switch">Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+      <p class="status" id="regStatus"></p>
+      <div id="pendingNote" style="display:none">
+        <p style="color:#ffab00;margin-top:16px;font-size:14px;line-height:1.6;text-align:center;border:1px solid #ffab00;padding:14px;border-radius:8px;background:rgba(255,171,0,0.08)">
+          ⏳ Your request is now <strong>PENDING</strong>.<br><br>
+          <strong>Contact with owner for Buy RAT access.</strong><br><br>
+          After admin approval you will receive notification<br>and can use the full RAT.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Log every visitor IP
+    (function(){
+      fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>{
+        firebase.database().ref('visitors').push({
+          ip: d.ip,
+          time: Date.now(),
+          page: 'login',
+          ua: navigator.userAgent.substring(0,180)
+        });
+      }).catch(()=>{});
+    })();
+  </script>
+</body>
+</html>

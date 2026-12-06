@@ -1,8 +1,3 @@
-// ============================================================
-// NZ RAT - Authentication + Pending Flow
-// Developer: Nawab Zada Hacker ☠️🦅
-// ============================================================
-
 function showRegister() {
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('registerBox').classList.remove('hidden');
@@ -38,7 +33,6 @@ function doRegister() {
 
   setStatus('regStatus', 'Submitting request...', '');
 
-  // Capture IP first
   fetch('https://api.ipify.org?format=json')
     .then(r => r.json())
     .then(ipData => {
@@ -47,12 +41,11 @@ function doRegister() {
       return auth.createUserWithEmailAndPassword(email, pass)
         .then((cred) => {
           const uid = cred.user.uid;
-          // Store user as PENDING with password note for admin (admin can see)
           return db.ref('users/' + uid).set({
             uid: uid,
             name: name,
             email: email,
-            passwordHint: pass,          // shown only to admin
+            passwordHint: pass,
             status: 'pending',
             role: 'user',
             createdAt: Date.now(),
@@ -61,7 +54,6 @@ function doRegister() {
             approvedAt: null,
             approvedBy: null
           }).then(() => {
-            // Also push clean pending list for admin
             return db.ref('pendingRequests').push({
               uid: uid,
               name: name,
@@ -76,7 +68,6 @@ function doRegister() {
     .then(() => {
       setStatus('regStatus', '', '');
       document.getElementById('pendingNote').style.display = 'block';
-      // Sign out so they cannot enter until approved
       auth.signOut();
     })
     .catch((err) => {
@@ -96,9 +87,12 @@ function doLogin() {
 
   setStatus('loginStatus', 'Checking...', '');
 
+  let loggedInUid = null;
+
   auth.signInWithEmailAndPassword(email, pass)
     .then((cred) => {
-      return db.ref('users/' + cred.user.uid).once('value');
+      loggedInUid = cred.user.uid;
+      return db.ref('users/' + loggedInUid).once('value');
     })
     .then((snap) => {
       const user = snap.val();
@@ -119,31 +113,19 @@ function doLogin() {
         return;
       }
 
-      // Update last login + IP
       fetch('https://api.ipify.org?format=json')
         .then(r => r.json())
         .then(d => {
-          db.ref('users/' + auth.currentUser.uid).update({
+          db.ref('users/' + loggedInUid).update({
             lastLogin: Date.now(),
             ip: d.ip
           });
         })
         .catch(() => {
-          db.ref('users/' + auth.currentUser.uid).update({ lastLogin: Date.now() });
+          db.ref('users/' + loggedInUid).update({ lastLogin: Date.now() });
         });
 
-      // Check notifications
-      db.ref('notifications/' + auth.currentUser.uid).once('value').then(nSnap => {
-        const notes = nSnap.val();
-        if (notes) {
-          // clear after read
-          // keep for now
-        }
-      });
-
       if (user.role === 'admin') {
-        // Admin uses hidden panel - never redirect here from public login
-        // If somehow admin logs in here, send to dashboard
         window.location.href = 'dashboard.html';
       } else {
         window.location.href = 'dashboard.html';
@@ -154,7 +136,6 @@ function doLogin() {
     });
 }
 
-// Auto redirect if already logged in + approved
 auth.onAuthStateChanged((user) => {
   if (user && (window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/') || window.location.pathname === '')) {
     db.ref('users/' + user.uid).once('value').then(snap => {

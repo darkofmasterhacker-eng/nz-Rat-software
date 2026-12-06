@@ -1,9 +1,3 @@
-// ============================================================
-// NZ RAT - Firebase Configuration
-// Developer: Nawab Zada Hacker ☠️🦅
-// Project: nz-rat
-// ============================================================
-
 const firebaseConfig = {
   apiKey: "AIzaSyDgLC3Rrd6yS1_KzRiGd1jBdfoI53l4U0w",
   authDomain: "nz-rat.firebaseapp.com",
@@ -16,10 +10,11 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase (compat SDK)
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 const auth = firebase.auth();
 const db = firebase.database();
-// Storage NOT used - all data via Realtime Database
 
 function getCurrentUser() {
   return auth.currentUser;

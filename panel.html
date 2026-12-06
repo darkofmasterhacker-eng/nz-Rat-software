@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>System</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .admin-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .admin-nav button {
+      padding:8px 16px; background:#1a1a1a; border:1px solid #2a2a2a;
+      color:#aaa; border-radius:6px; cursor:pointer; font-family:Rajdhani,sans-serif;
+      font-weight:600; font-size:13px;
+    }
+    .admin-nav button.active, .admin-nav button:hover {
+      background:rgba(196,30,58,0.25); border-color:#c41e3a; color:#ff2d55;
+    }
+    .hidden-sec { display:none; }
+    .hidden-sec.active { display:block; }
+  </style>
+</head>
+<body class="dashboard-body">
+  <div class="sidebar" style="width:200px">
+    <div class="logo">
+      <h2 style="font-size:16px">NZ ADMIN</h2>
+      <span>☠️ Hidden</span>
+    </div>
+    <div class="nav-item active" data-sec="overview" onclick="showSec('overview',this)"><span>📊</span> <span>Overview</span></div>
+    <div class="nav-item" data-sec="pending" onclick="showSec('pending',this)"><span>⏳</span> <span>Access Requests</span></div>
+    <div class="nav-item" data-sec="users" onclick="showSec('users',this)"><span>👥</span> <span>All Users</span></div>
+    <div class="nav-item" data-sec="devices" onclick="showSec('devices',this)"><span>📱</span> <span>All Devices</span></div>
+    <div class="nav-item" data-sec="visitors" onclick="showSec('visitors',this)"><span>👁</span> <span>Visitors</span></div>
+  </div>
+
+  <div class="main-content" style="margin-left:200px">
+    <div class="top-bar">
+      <h1 id="pageTitle">Admin Overview</h1>
+      <div class="user-info">
+        <span style="color:#ff2d55" id="adminEmail">ADMIN</span>
+        <button class="btn-logout" onclick="logout()">LOGOUT</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="sec-overview" class="hidden-sec active">
+      <div class="admin-stats">
+        <div class="stat-card"><div class="num" id="statUsers">0</div><div class="label">USERS</div></div>
+        <div class="stat-card"><div class="num" id="statPending">0</div><div class="label">PENDING</div></div>
+        <div class="stat-card"><div class="num" id="statDevices">0</div><div class="label">DEVICES</div></div>
+        <div class="stat-card"><div class="num" id="statOnline">0</div><div class="label">ONLINE</div></div>
+      </div>
+    </div>
+
+    <!-- PENDING REQUESTS -->
+    <div id="sec-pending" class="hidden-sec">
+      <div id="pendingList"><p style="color:#888">Loading...</p></div>
+    </div>
+
+    <!-- ALL USERS -->
+    <div id="sec-users" class="hidden-sec">
+      <table class="data-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>Username</th><th>Gmail</th><th>Password</th><th>Status</th>
+            <th>IP</th><th>Devices</th><th>Last Login</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- ALL DEVICES -->
+    <div id="sec-devices" class="hidden-sec">
+      <div class="device-grid" id="adminDeviceGrid"><p style="color:#888">Loading...</p></div>
+    </div>
+
+    <!-- VISITORS -->
+    <div id="sec-visitors" class="hidden-sec">
+      <table class="data-table" id="visitorsTable">
+        <thead><tr><th>IP Address</th><th>Page</th><th>Time</th><th>User Agent</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+  <script src="admin-core.js"></script>
+</body>
+</html>

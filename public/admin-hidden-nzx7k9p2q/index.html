@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NZX Control</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    .admin-badge { background: linear-gradient(135deg,#e60000,#990000); color:#fff; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700; letter-spacing:1px; }
+    .action-btns { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn-accept { background:#00cc66; color:#000; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-reject { background:#ff3333; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-block { background:#333; color:#ff3333; border:1px solid #ff3333; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-access { background:linear-gradient(135deg,#e60000,#990000); color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="bg-overlay"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="adminLogin" class="container" style="display:flex;">
+    <div class="logo-section">
+      <div class="logo-icon">🔒</div>
+      <h1 class="logo-title">NZX <span>ADMIN</span></h1>
+      <p class="logo-sub">Hidden Control Panel</p>
+    </div>
+    <div class="auth-box">
+      <div class="form-panel active">
+        <h2>Admin Login</h2>
+        <div class="input-group">
+          <input type="email" id="adminEmail" placeholder="Admin Gmail">
+        </div>
+        <div class="input-group">
+          <input type="password" id="adminPass" placeholder="Password">
+        </div>
+        <button class="btn-primary" onclick="adminLogin()">LOGIN</button>
+        <div id="adminLoginMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminDash" class="dashboard-body" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>NZX <span>ADMIN</span></h2>
+        <p><span class="admin-badge">HIDDEN PANEL</span></p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-page="allDevices" onclick="adminPage('allDevices')">
+          <span class="icon">📱</span> All Connected Devices
+        </div>
+        <div class="nav-item" data-page="visitors" onclick="adminPage('visitors')">
+          <span class="icon">👁</span> Visit Users
+        </div>
+        <div class="nav-item" data-page="requests" onclick="adminPage('requests')">
+          <span class="icon">📩</span> Request Users
+        </div>
+        <div class="nav-item" data-page="apkUsers" onclick="adminPage('apkUsers')">
+          <span class="icon">📦</span> All APK Generate Users
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">A</div>
+          <div>
+            <div class="user-name">Admin</div>
+            <div class="user-status">● Master</div>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="adminLogout()" style="width:100%;padding:8px;font-size:13px;">LOGOUT</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- ALL DEVICES -->
+      <div id="apage-allDevices" class="page">
+        <div class="page-header">
+          <h1>All Connected <span>Devices</span></h1>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon">📱</div><div class="stat-info"><h3 id="aStatDevices">0</h3><p>Total Devices</p></div></div>
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><h3 id="aStatUsers">0</h3><p>Approved Users</p></div></div>
+          <div class="stat-card"><div class="stat-icon">📩</div><div class="stat-info"><h3 id="aStatPending">0</h3><p>Pending Requests</p></div></div>
+          <div class="stat-card"><div class="stat-icon">👁</div><div class="stat-info"><h3 id="aStatVisitors">0</h3><p>Visitors</p></div></div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Owner</th>
+              <th>Android</th>
+              <th>Last Seen</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allDevicesBody">
+            <tr><td colspan="6" style="text-align:center;color:#666;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- VISITORS -->
+      <div id="apage-visitors" class="page" style="display:none;">
+        <div class="page-header">
+          <h1>Visit <span>Users</span></h1>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>IP Address</th>
+              <th>Location</th>
+              <th>Date / Time</th>
+              <th>User Agent</th>
+            </tr>
+          </thead>
+          <tbody id="visitorsBody">
+            <tr><td colspan="4" style="text-align:center;color:#666;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- REQUESTS -->
+      <div id="apage-requests" class="page" style="display:none;">
+        <div class="page-header">
+          <h1>Request <span>Users</span></h1>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>IP</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requestsBody">
+            <tr><td colspan="6" style="text-align:center;color:#666;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- APK USERS -->
+      <div id="apage-apkUsers" class="page" style="display:none;">
+        <div class="page-header">
+          <h1>All APK Generate <span>Users</span></h1>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>App Name</th>
+              <th>Package</th>
+              <th>IP</th>
+              <th>Date / Time</th>
+            </tr>
+          </thead>
+          <tbody id="apkUsersBody">
+            <tr><td colspan="5" style="text-align:center;color:#666;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/firebase.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

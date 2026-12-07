@@ -1,0 +1,68 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$adminId": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+
+    "pendingUsers": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": true,
+      "$uid": {
+        ".validate": "newData.hasChildren(['username', 'email', 'password', 'status', 'createdAt', 'ip'])"
+      }
+    },
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'blocked' || newData.val() === 'rejected')"
+        }
+      }
+    },
+
+    "devices": {
+      ".read": "auth != null",
+      "$deviceId": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['ownerUid', 'model', 'androidVersion', 'lastSeen'])",
+        "ownerUid": {
+          ".validate": "newData.isString()"
+        },
+        "commands": {
+          ".write": "auth != null"
+        },
+        "data": {
+          ".write": true
+        }
+      }
+    },
+
+    "visitors": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": true
+    },
+
+    "apkBuilds": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$buildId": {
+        ".validate": "newData.hasChildren(['ownerUid', 'appName', 'createdAt'])"
+      }
+    },
+
+    "globalDevices": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$deviceId": {
+        ".write": true
+      }
+    }
+  }
+}

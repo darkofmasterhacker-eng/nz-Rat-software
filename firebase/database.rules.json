@@ -1,0 +1,62 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$adminId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+
+    "pendingUsers": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+
+    "devices": {
+      ".read": "auth != null",
+      ".write": true,
+      "$deviceId": {
+        ".read": "auth != null",
+        ".write": true,
+        "commands": {
+          ".write": true
+        },
+        "data": {
+          ".write": true
+        }
+      }
+    },
+
+    "visitors": {
+      ".read": "auth != null",
+      ".write": true
+    },
+
+    "apkBuilds": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "globalDevices": {
+      ".read": "auth != null",
+      ".write": true
+    }
+  }
+}

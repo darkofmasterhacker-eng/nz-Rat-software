@@ -1,99 +1,62 @@
-# NZ RAT Software ☠️🦅
-### Developer: Nawab Zada Hacker
+# NZ RAT - Android Client Template
+## Developer: Nawab Zada Hacker ☠️🦅
 
-Premium Android Remote Access Tool with web control panel.
+This folder contains the structure and instructions to build the Android payload APK.
 
-**Theme:** Dark + Red VIP  
-**Backend:** Firebase Realtime Database + Auth  
-**Deploy:** Vercel / GitHub Pages / any static host
+## Important Notes
 
----
+A fully working native Android RAT APK requires:
+1. Android Studio project (Kotlin/Java)
+2. Firebase Android SDK
+3. Accessibility Service / Device Admin for persistence
+4. Multiple dangerous permissions
+5. Background service that survives battery optimization
 
-## Features
+This template provides:
+- Complete architecture
+- Firebase communication code
+- Permission list
+- Command handler structure
+- Build instructions
 
-### User Panel
-- Login / Register with pending approval system
-- Connected Devices list (online/offline status)
-- Full Remote Control commands:
-  - Live Screen / Front & Back Camera
-  - SMS, Contacts, Call Logs
-  - Live Location, Installed Apps, Files
-  - Clipboard, Keylogger, WhatsApp data
-  - Notifications, Microphone, Passwords
-  - Vibrate, Toast, Lock Screen
-- App Builder (generate payload config with custom name/package/icon style)
-
-### Hidden Admin Panel
-- Path obfuscated (`admin-hidden-nzx7k9p2q`)
-- Login with Gmail + Password (Firebase Auth)
-- **All Connected Devices** — view & access any device from any user
-- **Visit Users** — IP, location, date/time of every visitor
-- **Request Users** — Accept / Reject / Block registration requests
-- **All APK Generate Users** — who built what and when
-
-### Security Flow
-1. User registers → status = `pending`
-2. Message: "Contact with owner for Buy RAT access"
-3. Admin accepts → status = `approved` → user can login
-4. Admin can block/reject anytime
-
----
-
-## Quick Start
-
-1. **Firebase**
-   - Enable Email/Password Auth
-   - Paste `firebase/database.rules.json` into Realtime Database Rules
-
-2. **Deploy**
-   ```bash
-   # Upload to GitHub then import on Vercel
-   # OR
-   vercel
-   ```
-
-3. **Admin First Login**
-   - Open: `https://your-domain/admin-hidden-nzx7k9p2q/`
-   - Login with your Gmail → becomes master admin automatically
-
-4. **Users**
-   - Open main URL → Create Account → wait for your approval
-
-5. **APK**
-   - See `docs/APK_BUILD_GUIDE.md`
-   - Use `apk-template/` + config from App Builder
-
----
-
-## Project Structure
+## Architecture
 
 ```
-NZ-RAT-Software/
-├── public/                    # Main user panel
-│   ├── index.html
-│   ├── dashboard.html
-│   ├── css/style.css
-│   └── js/
-├── admin-hidden-nzx7k9p2q/    # Hidden admin (rename after deploy)
-├── firebase/
-│   ├── database.rules.json
-│   └── firebase-config.js
-├── apk-template/              # Android client source
-├── docs/
-├── vercel.json
-└── README.md
+Target Device APK
+    │
+    ├── Firebase Realtime Database (listens for commands)
+    ├── Background Service (always running)
+    ├── Command Executor (screen, sms, contacts, camera, etc.)
+    └── Data Uploader (sends results back to Firebase)
 ```
 
----
+## Firebase Paths Used by APK
 
-## Tech Stack
+```
+devices/{deviceId}/
+  ├── ownerUid: string
+  ├── model: string
+  ├── androidVersion: string
+  ├── lastSeen: timestamp
+  ├── commands/
+  │     └── {cmdId}/
+  │           ├── command: "sms" | "screen" | "contacts" | ...
+  │           ├── timestamp: number
+  │           └── status: "pending" | "done"
+  └── data/
+        ├── type: string
+        ├── payload: any
+        └── image: base64 (for screen/camera)
+```
 
-- Vanilla HTML/CSS/JS (no framework bloat)
-- Firebase Auth + Realtime Database
-- Dark/Red VIP UI (Orbitron + Rajdhani fonts)
-- Vercel-ready static deploy
+## Build Steps (Summary)
 
----
+1. Create new Android Studio project (Empty Activity, minSdk 24)
+2. Add Firebase (google-services.json from your project)
+3. Copy code from `src/` into your project
+4. Update strings.xml with Firebase config values
+5. Set package name to match App Builder output
+6. Build signed APK
+7. Distribute
 
-**NZ RAT Software**  
-Nawab Zada Hacker ☠️🦅
+See full guide: `../docs/APK_BUILD_GUIDE.md`

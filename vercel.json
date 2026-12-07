@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/admin", "destination": "/admin-hidden-nzx7k9p2q/admin.html" },
+    { "source": "/admin", "destination": "/admin-hidden-nzx7k9p2q-admin.html" },
     { "source": "/admin/(.*)", "destination": "/admin-hidden-nzx7k9p2q/$1" }
   ],
   "headers": [
